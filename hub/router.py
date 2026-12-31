@@ -21,63 +21,151 @@ from typing import Any, Dict, List, Optional, Tuple
 
 TASK_KEYWORDS: Dict[str, List[str]] = {
     "architecture": [
-        "architecture", "system design", "distributed", "microservice", "scalable",
-        "database schema", "migration plan", "multi-tenant", "event-driven", "consensus",
+        # System & cloud architecture
+        "architecture", "system design", "distributed", "microservice", "microservices",
+        "scalable", "scalability", "high availability", "load balancer", "event-driven",
+        "consensus", "cqrs", "ddd", "domain driven", "monorepo", "multi-tenant",
+        "database schema", "migration plan", "api design", "rfc", "technical spec",
+        # Security & auth architecture
+        "security", "threat model", "zero trust", "oauth", "oidc", "sso", "saml", "rbac",
+        "abac", "encryption", "cryptography", "compliance", "audit", "pentest",
+        # DevOps & infrastructure design
+        "kubernetes", "k8s", "terraform", "iac", "ci/cd", "cicd", "cloud", "aws", "gcp",
+        "azure", "infrastructure", "deployment strategy", "blue-green", "canary",
+        # Game architecture
         "multiplayer", "replication", "netcode", "dedicated server", "save system",
         "ecs", "gameplay ability system",
+        # AI/ML system design
+        "rag pipeline", "agent architecture", "evaluation framework", "mlops",
     ],
     "debugging": [
-        "bug", "debug", "crash", "error", "exception", "stack trace", "race condition",
-        "deadlock", "memory leak", "segfault", "broken", "not working", "fix",
-        "desync", "clipping", "glitch", "hitreg", "fps drop", "stutter", "freeze",
+        # Core bugs & errors
+        "bug", "debug", "crash", "error", "exception", "traceback", "stack trace",
+        "race condition", "deadlock", "memory leak", "segfault", "null pointer",
+        "undefined", "timeout", "hang", "freeze", "broken", "not working", "fix",
+        "failing test", "flaky test", "regression", "hotfix", "incident", "outage",
+        "500 error", "404", "401", "403", "cors", "ssl error", "build failed",
+        "compile error", "syntax error", "type error", "dependency conflict",
+        # Game & graphics bugs
+        "desync", "clipping", "glitch", "hitreg", "fps drop", "stutter", "frame drop",
+        "z-fighting", "artifact", "softlock",
+        # Video & audio bugs
+        "audio sync", "dropped frames", "render fail", "render crash", "export failed",
+        "black screen", "corrupt video", "choppy audio", "muffled audio", "underwater voice",
+        # Performance / runtime troubleshooting
+        "slow query", "bottleneck", "high cpu", "oom", "out of memory", "latency spike",
     ],
     "refactor": [
-        "refactor", "restructure", "clean up", "decouple", "modularize", "rewrite",
-        "migrate", "convert", "rename across",
+        "refactor", "restructure", "clean up", "cleanup", "decouple", "modularize",
+        "rewrite", "migrate", "migration", "upgrade", "modernize", "deprecate",
+        "extract", "consolidate", "deduplicate", "simplify", "convert", "port",
+        "rename across", "technical debt", "tech debt", "code review", "best practices",
+        "lint", "formatting rules", "type safety", "strict mode", "design pattern",
     ],
     "ui_frontend": [
-        "ui", "ux", "css", "html", "react", "next.js", "tailwind", "component",
-        "layout", "responsive", "animation", "animations", "modal", "dashboard", "frontend",
-        "rig", "rigging", "skeleton", "skeletal", "mesh", "material", "shader", "shaders",
-        "vfx", "particle", "particles", "lighting", "hud", "widget", "umg", "cinematic",
-        "cutscene", "sequencer", "montage", "blendspace", "3d model", "blender", "fbx", "texture",
+        # Web & mobile UI
+        "ui", "ux", "css", "scss", "html", "react", "next.js", "nextjs", "vue", "svelte",
+        "angular", "tailwind", "component", "components", "layout", "responsive",
+        "mobile app", "flutter", "react native", "swiftui", "jetpack compose", "android ui",
+        "ios ui", "modal", "navbar", "sidebar", "form", "button", "table", "chart",
+        "dashboard", "landing page", "theme", "dark mode", "accessibility", "a11y",
+        "design system", "figma", "wireframe", "frontend", "front-end", "svg", "canvas",
+        "webgl", "three.js", "framer motion", "gsap",
+        # Game visual, 3D & animation
+        "animation", "animations", "rig", "rigging", "skeleton", "skeletal", "mesh",
+        "material", "materials", "shader", "shaders", "vfx", "particle", "particles",
+        "lighting", "hud", "widget", "umg", "cinematic", "cutscene", "sequencer",
+        "montage", "blendspace", "3d model", "blender", "fbx", "texture", "textures",
+        "sound design", "sfx", "audio cue",
+        # Video editing, motion graphics & creative production
+        "video editing", "video edit", "b-roll", "broll", "color grading", "color grade",
+        "lut", "keyframe", "motion graphics", "lower third", "title card", "thumbnail",
+        "storyboard", "shot list", "transition", "transitions", "speed ramp", "timeline",
+        "captions", "subtitles", "kinetic typography", "audiogram", "intro", "outro",
+        "overlay", "overlays", "green screen", "chroma key", "masking", "roto",
+        "rotoscoping", "compositing", "aspect ratio", "reels", "shorts", "tiktok",
+        "youtube", "davinci", "davinci resolve", "premiere", "after effects", "capcut",
+        "final cut", "remotion", "hyperframes",
     ],
     "backend_code": [
-        "api", "endpoint", "server", "backend", "database", "sql", "auth", "jwt",
-        "middleware", "webhook", "python", "node", "fastapi", "express",
+        # Backend, APIs & services
+        "api", "rest api", "graphql", "grpc", "endpoint", "route", "server", "backend",
+        "back-end", "database", "sql", "postgres", "postgresql", "mysql", "sqlite",
+        "mongodb", "redis", "elasticsearch", "orm", "prisma", "sqlalchemy", "auth",
+        "jwt", "session", "cookie", "middleware", "webhook", "websocket", "cron",
+        "queue", "kafka", "rabbitmq", "celery", "worker", "cache", "caching",
+        "rate limit", "pagination", "upload", "storage", "s3", "email", "stripe",
+        "payment", "checkout", "notification", "logging", "telemetry", "docker",
+        "dockerfile", "compose", "cli", "script", "automation", "scraper", "sdk",
+        # Languages & frameworks
+        "python", "node", "nodejs", "typescript", "javascript", "fastapi", "django",
+        "flask", "express", "nestjs", "go", "golang", "rust", "java", "spring",
+        "kotlin", "swift", "c#", "csharp", "cpp", "c++", "php", "laravel", "ruby",
+        # Testing
+        "unit test", "integration test", "e2e test", "pytest", "jest", "vitest",
+        "playwright", "cypress", "mock", "fixture", "test suite",
+        # AI / ML implementation
+        "llm", "embedding", "embeddings", "vector db", "prompt engineering", "fine-tune",
+        "langchain", "mcp", "tool call", "agent",
+        # Game logic & engine
         "gameplay", "behavior tree", "blackboard", "state machine", "combat", "inventory",
         "crafting", "weapon", "weapons", "npc", "spawner", "blueprint", "unreal", "ue5",
-        "unity", "godot", "gdscript", "csharp", "collision", "physics", "navmesh",
-        "controller", "character",
+        "unity", "godot", "gdscript", "collision", "physics", "navmesh",
+        "controller", "character", "quest", "dialogue", "loot",
+        # Video/audio automation, recording & encoding
+        "ffmpeg", "transcribe", "transcription", "whisper", "voiceover", "voice-over",
+        "dubbing", "screen recording", "screen record", "obs", "obs studio", "recording",
+        "webcam", "microphone", "audio normalize", "loudness", "noise reduction",
+        "voice isolation", "podcast", "rough cut", "edl", "render script", "export settings",
+        "bitrate", "codec", "h264", "h265", "prores", "youtube upload", "chapters",
+        "video script", "video making",
     ],
     "data_math": [
-        "algorithm", "optimize", "math", "proof", "statistics", "probability",
-        "regression", "dataset", "sql query", "benchmark", "complexity",
-        "inverse kinematics", "raycast", "quaternion", "procedural", "pathfinding",
-        "frame budget",
+        # Math, algorithms & data science
+        "algorithm", "algorithms", "data structure", "optimize", "optimization", "math",
+        "equation", "formula", "proof", "statistics", "statistical", "probability",
+        "regression", "classification", "clustering", "neural network", "pytorch",
+        "tensorflow", "scikit", "pandas", "numpy", "dataframe", "etl", "data pipeline",
+        "analytics", "forecast", "simulation", "dataset", "sql query", "query plan",
+        "index optimization", "benchmark", "big-o", "time complexity", "space complexity",
+        "a/b test", "metric", "kpi", "csv", "excel", "parquet",
+        # Game & 3D math
+        "inverse kinematics", "raycast", "quaternion", "matrix", "vector math",
+        "procedural", "noise", "perlin", "pathfinding", "frame budget", "balancing",
     ],
     "long_context": [
         "entire repo", "whole repo", "all logs", "analyze codebase", "across all files",
         "large document", "summarize history", "cross-file", "roadmap", "full audit",
+        "codebase overview", "onboarding", "transcript", "pdf", "full report",
+        "compare versions", "release notes", "all sessions", "project history",
+        "gap analysis", "documentation audit", "monorepo scan",
+        # Video/content planning & audits
+        "video transcript", "full transcript", "channel audit", "retention analysis",
+        "content calendar", "repurpose video",
     ],
     "quick_qa": [
-        "explain", "what is", "how do i", "summarize", "rename", "typo",
-        "comment", "docstring", "format", "list", "quick",
+        "explain", "what is", "what does", "how do i", "how does", "why does",
+        "summarize", "summary", "rename", "typo", "comment", "docstring", "format",
+        "list", "quick", "translate", "define", "difference between", "example of",
+        "regex for", "one-liner", "cheat sheet", "readme", "changelog", "help me understand",
     ],
 }
 
 COMPLEXITY_SIGNALS: List[Tuple[str, int]] = [
-    (r"\b(architecture|distributed|concurrency|deadlock|race condition|security|cryptograph|zero-downtime)\b", 28),
-    (r"\b(multiplayer|replication|netcode|gameplay ability system|inverse kinematics|procedural generation)\b", 28),
-    (r"\b(refactor|rewrite|migrate|multi-file|entire repo|codebase|across all)\b", 22),
-    (r"\b(production|outage|corrupt|memory leak|performance bottleneck|profiling)\b", 20),
+    (r"\b(architecture|distributed|microservices?|concurrency|deadlock|race condition|security|cryptograph|zero-downtime|zero trust)\b", 28),
+    (r"\b(multiplayer|replication|netcode|gameplay ability system|inverse kinematics|procedural generation|kubernetes|terraform)\b", 28),
+    (r"\b(refactor|rewrite|migrate|migration|multi-file|entire repo|whole repo|codebase|across all|monorepo)\b", 22),
+    (r"\b(production|outage|corrupt|memory leak|performance bottleneck|profiling|high availability|incident|oom)\b", 20),
     (r"\b(animation|animations|rigging|skeletal|behavior tree|combat|crafting|pathfinding|physics|collision|shader|shaders|vfx)\b", 20),
-    (r"\b(auth|oauth|rbac|encryption|vulnerability|injection|xss|csrf)\b", 18),
-    (r"\b(integration|end-to-end|pipeline|orchestrat|state machine|compiler)\b", 15),
+    (r"\b(color grading|compositing|rotoscoping|motion graphics|after effects|davinci resolve|remotion|ffmpeg|whisper)\b", 20),
+    (r"\b(rag|fine-tune|neural network|pytorch|tensorflow|etl|data pipeline|vector db|llm|agent)\b", 18),
+    (r"\b(auth|oauth|oidc|sso|rbac|abac|encryption|vulnerability|injection|xss|csrf|stripe|payment|webhook|kafka|redis)\b", 18),
+    (r"\b(integration|end-to-end|e2e|pipeline|orchestrat|state machine|compiler|docker|ci/cd|aws|gcp|azure|graphql|grpc)\b", 15),
     (r"\b(blueprint|unreal|ue5|unity|godot|weapon|weapons|npc|montage|blendspace|sequencer|cutscene|navmesh|inventory|material)\b", 15),
-    (r"\b(bug|debug|fix|error|crash|exception|test failure|desync|clipping|glitch|stutter)\b", 12),
-    (r"\b(implement|build|create|add feature|endpoint|component|design)\b", 10),
-    (r"\b(explain|typo|docstring|comment|rename|format|quick)\b", -12),
+    (r"\b(video editing|b-roll|rough cut|storyboard|obs|screen recording|transcribe|voiceover|captions|subtitles|thumbnail|prores|codec|bitrate)\b", 15),
+    (r"\b(bug|debug|fix|error|crash|exception|test failure|flaky|desync|clipping|glitch|stutter|latency|timeout|500)\b", 12),
+    (r"\b(implement|build|create|add feature|endpoint|component|design|dashboard|api|database|unit test|playwright)\b", 10),
+    (r"\b(explain|typo|docstring|comment|rename|format|quick|summary|one-liner|what is|define)\b", -12),
 ]
 
 
