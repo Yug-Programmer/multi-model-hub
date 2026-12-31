@@ -41,19 +41,20 @@
       "app_name": "ChatGPT Codex",
       "preferred_mode": "cli",
       "cli_command": ["codex", "exec", "--skip-git-repo-check"],
-      "cli_model_flag": null,
+      "cli_model_flag": "--model",
+      "cli_effort_flag": "--effort",
       "env_key": "OPENAI_API_KEY",
       "api_url": "https://api.openai.com/v1/chat/completions",
       "models": {
-        "fast": "gpt-5-codex-mini",
-        "balanced": "gpt-5-codex",
+        "fast": "gpt-6-luna",
+        "balanced": "gpt-6-sol",
         "deep": "gpt-6-astra"
       },
       "model_effort": {
         "gpt-6-astra": "medium"
       },
       "allowed_astra_effort": ["low", "medium"],
-      "note": "Set cli_model_flag to '--model' if your Codex account accepts the exact slug 'gpt-6-astra' via CLI."
+      "note": "Verified on Codex v0.180.0 with --model and --effort."
     },
     "antigravity": {
       "enabled": true,
@@ -113,15 +114,15 @@
       },
       "debugging": {
         "description": "Bugs, crashes, stack traces, race conditions, flaky tests",
-        "low":    { "provider": "chatgpt", "model": "gpt-5-codex-mini", "why": "Fast targeted bug check and patch" },
-        "medium": { "provider": "chatgpt", "model": "gpt-5-codex",      "why": "Strong focused debugging and test verification" },
+        "low":    { "provider": "chatgpt", "model": "gpt-6-luna", "why": "Fast targeted bug check and patch" },
+        "medium": { "provider": "chatgpt", "model": "gpt-6-sol",      "why": "Strong focused debugging and test verification" },
         "high":   { "provider": "chatgpt", "model": "gpt-6-astra",      "why": "Deepest reasoning for hard root-cause bugs" },
         "escalate_to": { "provider": "claude", "model": "claude-opus-5-6" }
       },
       "data_math": {
         "description": "Algorithms, SQL optimization, benchmarks, math, statistics",
-        "low":    { "provider": "chatgpt", "model": "gpt-5-codex-mini", "why": "Quick formulas and simple SQL queries" },
-        "medium": { "provider": "chatgpt", "model": "gpt-5-codex",      "why": "Strong analytical and query optimization" },
+        "low":    { "provider": "chatgpt", "model": "gpt-6-luna", "why": "Quick formulas and simple SQL queries" },
+        "medium": { "provider": "chatgpt", "model": "gpt-6-sol",      "why": "Strong analytical and query optimization" },
         "high":   { "provider": "chatgpt", "model": "gpt-6-astra",      "why": "Best for hard algorithmic reasoning & proofs" },
         "escalate_to": { "provider": "antigravity", "model": "Gemini Carbon" }
       },

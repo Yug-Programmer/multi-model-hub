@@ -68,10 +68,10 @@ if codex_tier in ('free', 'skip'):
     g['enabled'] = False
 elif codex_tier == 'plus':
     g['enabled'] = True
-    g['models'] = {'fast': 'gpt-5-codex-mini', 'balanced': 'gpt-5-codex', 'deep': 'gpt-5-codex'}
+    g['models'] = {'fast': 'gpt-6-luna', 'balanced': 'gpt-6-sol', 'deep': 'gpt-6-sol'}
 else:  # pro
     g['enabled'] = True
-    g['models'] = {'fast': 'gpt-5-codex-mini', 'balanced': 'gpt-5-codex', 'deep': 'gpt-6-astra'}
+    g['models'] = {'fast': 'gpt-6-luna', 'balanced': 'gpt-6-sol', 'deep': 'gpt-6-astra'}
 
 # Antigravity
 a = cfg['providers']['antigravity']
