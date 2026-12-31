@@ -52,19 +52,31 @@ followed by what you already discovered or completed so the next stronger model 
 """
 
 
-def call_cli(command: List[str], prompt: str, cwd: Path, timeout_s: int = 180) -> str:
+def call_cli(
+    command: List[str],
+    prompt: str,
+    cwd: Path,
+    timeout_s: int = 180,
+    prompt_mode: str = "stdin",
+    prompt_flag: str = "-p",
+) -> str:
     resolved = shutil.which(command[0]) or command[0]
     if resolved.lower().endswith(".ps1"):
         cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", resolved] + list(command[1:])
     else:
         cmd = [resolved] + list(command[1:])
+    stdin_data: Optional[str] = prompt
+    if prompt_mode == "arg":
+        safe_prompt = prompt if len(prompt) <= 24000 else prompt[-24000:]
+        cmd.append(f"{prompt_flag}={safe_prompt}")
+        stdin_data = ""
     # Mark subprocess so Claude Code hooks skip recursive planning/logging
     child_env = os.environ.copy()
     child_env["MMH_SUBTASK"] = "1"
     # Pass prompt via stdin to avoid Windows .cmd arg-length limits and newline mangling
     proc = subprocess.run(
         cmd,
-        input=prompt,
+        input=stdin_data,
         cwd=str(cwd),
         env=child_env,
         capture_output=True,
@@ -164,8 +176,9 @@ def invoke_model(
     model_flag = pcfg.get("cli_model_flag")
     if mode in ("cli", "fallback_cli"):
         base_cmd = list(pcfg["cli_command"] if mode == "cli" else pcfg["fallback_cli_command"])
-        if model_flag and route.model:
-            base_cmd.extend([model_flag, route.model])
+        cli_model = pcfg.get("cli_model_map", {}).get(route.model, route.model)
+        if model_flag and cli_model:
+            base_cmd.extend([model_flag, cli_model])
         effort_flag = pcfg.get("cli_effort_flag")
         effort_map = pcfg.get("model_effort", {})
         effort_level = effort_map.get(route.model)
@@ -181,7 +194,9 @@ def invoke_model(
         if effort_flag and effort_level:
             base_cmd.extend([effort_flag, effort_level])
         full_prompt = f"{system_prompt}\n\n{user_prompt}"
-        return call_cli(base_cmd, full_prompt, cwd=cwd)
+        prompt_mode = pcfg.get("cli_prompt_mode", "stdin") if mode == "cli" else "stdin"
+        prompt_flag = pcfg.get("cli_prompt_flag", "-p")
+        return call_cli(base_cmd, full_prompt, cwd=cwd, prompt_mode=prompt_mode, prompt_flag=prompt_flag)
     if mode == "api":
         return call_api(route.provider, pcfg, route.model, system_prompt, user_prompt)
     # Queue handoff for app-native execution (e.g. Antigravity IDE or unconfigured Codex)
