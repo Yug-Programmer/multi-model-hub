@@ -25,8 +25,9 @@ HUB_ROOT = Path(__file__).resolve().parent.parent
 if str(HUB_ROOT) not in sys.path:
     sys.path.insert(0, str(HUB_ROOT))
 
+from hub.ai_classifier import build_ai_execution_plan
+from hub.import_history import import_into_memory
 from hub.memory import SharedMemory, load_config, now_iso as now_iso_str
-from hub.planner import build_execution_plan
 
 
 def _read_payload() -> dict:
@@ -59,6 +60,23 @@ def _ensure_project_files(project_dir: Path) -> None:
 def handle_session_start(project_dir: Path) -> str:
     mem = SharedMemory(project_dir)
     _ensure_project_files(project_dir)
+
+    # Auto-import existing Claude Code & Codex history once per project folder
+    marker = mem.mem_dir / ".history_imported"
+    import_note = ""
+    if not marker.exists():
+        try:
+            res = import_into_memory(project_dir, max_events=15000)
+            marker.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+            if res.get("total_imported", 0) > 0:
+                import_note = (
+                    f"Auto-imported {res['total_imported']} existing history events "
+                    f"(Claude={res['imported_claude']}, Codex={res['imported_codex']}) "
+                    f"into this project's isolated .ai-memory/."
+                )
+        except Exception:
+            pass
+
     mem.sync_main_context()
     stats = mem.stats()
     parts = [
@@ -66,8 +84,10 @@ def handle_session_start(project_dir: Path) -> str:
         f"Project memory initialized at {mem.main_context_path} "
         f"(events={stats['total_events']}, log=~{stats['estimated_tokens']:,} tokens, FTS5 indexed).",
         "Follow the auto-generated [AUTO PLAN] injected on every prompt. "
-        "Keep opus & gpt-6-astra on low/medium effort only.",
+        "Keep opus & gpt-6.3-astra on low/medium effort only.",
     ]
+    if import_note:
+        parts.insert(1, import_note)
     if mem.main_context_path.exists():
         ctx = mem.main_context_path.read_text(encoding="utf-8", errors="replace")
         parts.append(ctx[:3500])
@@ -80,18 +100,18 @@ _CONTINUATION_RE = re.compile(
 )
 
 
-def _contextualize_prompt(clean: str, mem: SharedMemory) -> tuple[str, bool]:
-    """If the user sends a short follow-up like 'continue', inherit the last substantive prompt."""
+def _get_prev_context(clean: str, mem: SharedMemory) -> tuple[str, bool]:
+    """If the user sends a short follow-up like 'continue', return the last substantive prompt."""
     words = clean.split()
     is_followup = bool(_CONTINUATION_RE.match(clean)) or (len(words) <= 5 and not any(ch in clean for ch in "?!"))
     if not is_followup:
-        return clean, False
+        return "", False
     for ev in reversed(mem.read_events()):
         if ev.get("type") == "user_prompt":
             prev = (ev.get("prompt") or ev.get("summary") or "").strip()
             if len(prev.split()) >= 6 and prev.lower() != clean.lower():
-                return f"{prev} (Follow-up: {clean})", True
-    return clean, False
+                return prev, True
+    return "", False
 
 
 def handle_user_prompt(project_dir: Path, prompt: str) -> str:
@@ -102,8 +122,13 @@ def handle_user_prompt(project_dir: Path, prompt: str) -> str:
     mem = SharedMemory(project_dir)
     _ensure_project_files(project_dir)
 
-    routing_text, used_context = _contextualize_prompt(clean, mem)
-    plan = build_execution_plan(routing_text, config=config, available=None)
+    prev_context, used_context = _get_prev_context(clean, mem)
+    plan, classifier_label = build_ai_execution_plan(
+        clean,
+        config=config,
+        prev_context=prev_context,
+        timeout_s=20,
+    )
 
     # Log the prompt automatically to infinite memory (JSONL + SQLite FTS5)
     mem.append_event(
@@ -113,14 +138,18 @@ def handle_user_prompt(project_dir: Path, prompt: str) -> str:
         tier=plan[0]["tier"] if plan else "fast",
         summary=clean[:240],
         prompt=clean,
-        metadata={"subtasks_count": len(plan), "used_past_context": used_context},
+        metadata={
+            "subtasks_count": len(plan),
+            "used_past_context": used_context,
+            "classifier": classifier_label,
+        },
         auto_sync=True,
     )
 
     lines = [
         "[AUTO MULTI-MODEL PLAN — follow automatically without asking the user to run commands]",
         (
-            f"Prompt broken into {len(plan)} subtask(s) "
+            f"Prompt broken into {len(plan)} subtask(s) via {classifier_label} "
             f"({'context-aware from previous task; ' if used_context else ''}"
             "opus & gpt-6.3-astra capped to low/medium effort):"
         ),
