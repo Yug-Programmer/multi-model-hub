@@ -1,0 +1,171 @@
+{
+  "memory": {
+    "dir": ".ai-memory",
+    "main_context_file": ".ai-memory/MAIN_CONTEXT.md",
+    "log_file": ".ai-memory/conversation_log.jsonl",
+    "decisions_file": ".ai-memory/decisions.json",
+    "checkpoints_dir": ".ai-memory/checkpoints",
+    "compact_after_tokens": 180000,
+    "archive_after_tokens": 800000,
+    "max_recent_turns_in_context": 25
+  },
+  "tiers": [
+    "fast",
+    "balanced",
+    "deep"
+  ],
+  "providers": {
+    "claude": {
+      "enabled": true,
+      "app_name": "Claude Code",
+      "preferred_mode": "cli",
+      "cli_command": ["claude", "-p"],
+      "cli_model_flag": "--model",
+      "cli_effort_flag": "--effort",
+      "env_key": "ANTHROPIC_API_KEY",
+      "api_url": "https://api.anthropic.com/v1/messages",
+      "models": {
+        "fast": "haiku",
+        "balanced": "sonnet",
+        "deep": "claude-opus-5-6"
+      },
+      "model_effort": {
+        "claude-opus-5-6": "medium",
+        "opus": "medium"
+      },
+      "allowed_opus_effort": ["low", "medium"],
+      "note": "If claude CLI rejects 'claude-opus-5-6', change deep back to 'opus' alias."
+    },
+    "chatgpt": {
+      "enabled": true,
+      "app_name": "ChatGPT Codex",
+      "preferred_mode": "cli",
+      "cli_command": ["codex", "exec", "--skip-git-repo-check"],
+      "cli_model_flag": null,
+      "env_key": "OPENAI_API_KEY",
+      "api_url": "https://api.openai.com/v1/chat/completions",
+      "models": {
+        "fast": "gpt-5-codex-mini",
+        "balanced": "gpt-5-codex",
+        "deep": "gpt-6-astra"
+      },
+      "model_effort": {
+        "gpt-6-astra": "medium"
+      },
+      "allowed_astra_effort": ["low", "medium"],
+      "note": "Set cli_model_flag to '--model' if your Codex account accepts the exact slug 'gpt-6-astra' via CLI."
+    },
+    "antigravity": {
+      "enabled": true,
+      "app_name": "Antigravity",
+      "preferred_mode": "cli",
+      "cli_command": ["agy", "-p"],
+      "fallback_cli_command": ["gemini", "-p"],
+      "cli_model_flag": "--model",
+      "env_key": "GEMINI_API_KEY",
+      "api_url": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+      "models": {
+        "fast": "Gemini Helium",
+        "balanced": "Gemini Neon",
+        "deep": "Gemini Carbon"
+      },
+      "model_effort": {
+        "Gemini Helium": "high",
+        "Gemini Neon": "medium",
+        "Gemini Carbon": "medium"
+      },
+      "allowed_model_effort": {
+        "Gemini Helium": ["high"],
+        "Gemini Neon": ["low", "medium"],
+        "Gemini Carbon": ["low", "medium"]
+      }
+    }
+  },
+  "routing": {
+    "specialty_matrix": {
+      "quick_qa": {
+        "description": "Quick questions, explanations, typos, docstrings, small single-file edits",
+        "low":    { "provider": "claude",      "model": "haiku",                 "why": "Fastest low-cost response inside Claude Code" },
+        "medium": { "provider": "antigravity", "model": "Gemini Helium",   "why": "Fast repo summaries and explanations" },
+        "high":   { "provider": "claude",      "model": "sonnet",                "why": "Escalated when explanation needs deeper code tracing" },
+        "escalate_to": { "provider": "claude", "model": "sonnet" }
+      },
+      "ui_frontend": {
+        "description": "UI components, CSS/Tailwind, layouts, animations, frontend state",
+        "low":    { "provider": "antigravity", "model": "Gemini Helium",   "why": "Quick visual/markup tweaks" },
+        "medium": { "provider": "antigravity", "model": "Gemini Neon",  "why": "Strongest default for UI/UX and layout work" },
+        "high":   { "provider": "antigravity", "model": "Gemini Carbon",  "why": "Complex design systems, shaders, and interactive dashboards" },
+        "escalate_to": { "provider": "claude", "model": "claude-opus-5-6" }
+      },
+      "backend_code": {
+        "description": "APIs, middleware, database code, integrations, standard features",
+        "low":    { "provider": "claude", "model": "haiku",  "why": "Simple boilerplate routes/schemas" },
+        "medium": { "provider": "claude", "model": "sonnet", "why": "Best daily-driver coding model for backend features" },
+        "high":   { "provider": "claude", "model": "claude-opus-5-6",   "why": "Complex multi-module backend implementation" },
+        "escalate_to": { "provider": "chatgpt", "model": "gpt-6-astra" }
+      },
+      "refactor": {
+        "description": "Code cleanup, decoupling, migrations, multi-file restructuring",
+        "low":    { "provider": "claude", "model": "sonnet", "why": "Safe multi-file edits without breaking conventions" },
+        "medium": { "provider": "claude", "model": "sonnet", "why": "Strong consistency across related files" },
+        "high":   { "provider": "claude", "model": "claude-opus-5-6",   "why": "Best for large, high-risk codebase refactors" },
+        "escalate_to": { "provider": "chatgpt", "model": "gpt-6-astra" }
+      },
+      "debugging": {
+        "description": "Bugs, crashes, stack traces, race conditions, flaky tests",
+        "low":    { "provider": "chatgpt", "model": "gpt-5-codex-mini", "why": "Fast targeted bug check and patch" },
+        "medium": { "provider": "chatgpt", "model": "gpt-5-codex",      "why": "Strong focused debugging and test verification" },
+        "high":   { "provider": "chatgpt", "model": "gpt-6-astra",      "why": "Deepest reasoning for hard root-cause bugs" },
+        "escalate_to": { "provider": "claude", "model": "claude-opus-5-6" }
+      },
+      "data_math": {
+        "description": "Algorithms, SQL optimization, benchmarks, math, statistics",
+        "low":    { "provider": "chatgpt", "model": "gpt-5-codex-mini", "why": "Quick formulas and simple SQL queries" },
+        "medium": { "provider": "chatgpt", "model": "gpt-5-codex",      "why": "Strong analytical and query optimization" },
+        "high":   { "provider": "chatgpt", "model": "gpt-6-astra",      "why": "Best for hard algorithmic reasoning & proofs" },
+        "escalate_to": { "provider": "antigravity", "model": "Gemini Carbon" }
+      },
+      "architecture": {
+        "description": "System design, security audits, auth/RBAC, distributed architecture",
+        "low":    { "provider": "claude",      "model": "sonnet",               "why": "Drafting simple module boundaries" },
+        "medium": { "provider": "claude",      "model": "claude-opus-5-6",                 "why": "Strongest lead architect for system design" },
+        "high":   { "provider": "chatgpt",     "model": "gpt-6-astra",          "why": "Deepest second-opinion reasoning & security audit" },
+        "escalate_to": { "provider": "antigravity", "model": "Gemini Carbon" }
+      },
+      "long_context": {
+        "description": "Whole-repo synthesis, large log analysis, cross-doc planning",
+        "low":    { "provider": "antigravity", "model": "Gemini Helium",  "why": "Fast scan across large files" },
+        "medium": { "provider": "antigravity", "model": "Gemini Neon", "why": "Strong long-context synthesis" },
+        "high":   { "provider": "antigravity", "model": "Gemini Carbon", "why": "Best for massive multi-file/history synthesis" },
+        "escalate_to": { "provider": "claude", "model": "claude-opus-5-6" }
+      },
+      "general": {
+        "description": "General engineering tasks not matching a narrower specialty",
+        "low":    { "provider": "claude", "model": "haiku",  "why": "Quick default inside Claude Code" },
+        "medium": { "provider": "claude", "model": "sonnet", "why": "Balanced default coding model" },
+        "high":   { "provider": "claude", "model": "claude-opus-5-6",   "why": "Deep reasoning default" },
+        "escalate_to": { "provider": "chatgpt", "model": "gpt-6-astra" }
+      }
+    },
+    "tier_thresholds": {
+      "balanced_min_score": 30,
+      "deep_min_score": 65
+    },
+    "escalation": {
+      "max_hops": 3,
+      "escalate_markers": [
+        "[[ESCALATE:",
+        "NEED_DEEPER_MODEL",
+        "BEYOND_SCOPE"
+      ],
+      "uncertainty_markers": [
+        "i am not sure",
+        "cannot verify",
+        "unable to complete",
+        "too complex",
+        "need more context"
+      ],
+      "cross_provider_on_deep": true
+    }
+  }
+}

@@ -1,0 +1,18 @@
+# Private project memory & local logs (never push personal history)
+.ai-memory/
+*.db
+*.db-journal
+*.db-wal
+*.jsonl
+*.lock
+*.bak
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment & secrets
+.env
+.env.*
+*.key
+*.pem
