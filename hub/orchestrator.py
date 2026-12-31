@@ -55,11 +55,15 @@ followed by what you already discovered or completed so the next stronger model 
 def call_cli(command: List[str], prompt: str, cwd: Path, timeout_s: int = 180) -> str:
     resolved = shutil.which(command[0]) or command[0]
     cmd = [resolved] + list(command[1:])
+    # Mark subprocess so Claude Code hooks skip recursive planning/logging
+    child_env = os.environ.copy()
+    child_env["MMH_SUBTASK"] = "1"
     # Pass prompt via stdin to avoid Windows .cmd arg-length limits and newline mangling
     proc = subprocess.run(
         cmd,
         input=prompt,
         cwd=str(cwd),
+        env=child_env,
         capture_output=True,
         text=True,
         timeout=timeout_s,

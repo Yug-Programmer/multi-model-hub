@@ -16,6 +16,7 @@ Always exits 0 so it never blocks Claude Code.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -147,6 +148,9 @@ def handle_stop(project_dir: Path) -> str:
 
 def main() -> int:
     try:
+        # Skip nested hooks when invoked by orchestrator.py as a delegated subtask
+        if os.environ.get("MMH_SUBTASK") == "1":
+            return 0
         mode = sys.argv[1] if len(sys.argv) > 1 else "prompt"
         payload = _read_payload()
         cwd = payload.get("cwd") or "."
