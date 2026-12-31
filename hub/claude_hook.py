@@ -104,11 +104,26 @@ def handle_user_prompt(project_dir: Path, prompt: str) -> str:
             f"-> {item['app']} / {item['model']} ({item['tier']}): {item['subtask']}"
         )
 
-    lines.append(
-        "Execution rule: handle Claude Code subtasks directly; delegate ChatGPT Codex subtasks via "
-        f"`python {HUB_ROOT}\\hub\\orchestrator.py \"<subtask>\" --provider chatgpt --tier <tier> --project-dir .`; "
-        "if complexity increases mid-task, escalate immediately to the matrix escalate_to model and log it."
-    )
+    enabled_providers = [
+        name for name, pcfg in config.get("providers", {}).items() if pcfg.get("enabled", True)
+    ]
+    if len(enabled_providers) == 1:
+        lines.append(
+            f"Execution rule (single-company mode: {enabled_providers[0]} only): "
+            "run every subtask using only that company's configured models."
+        )
+    else:
+        lines.append(
+            "Execution rule (STRICT multi-company token split — DO NOT burn one company's tokens on another's subtask): "
+            "Claude Code subtasks -> run on Claude Code (if haiku/claude-opus-5-6 differs from current chat model, delegate via "
+            f"`python {HUB_ROOT}\\hub\\orchestrator.py \"<subtask>\" --provider claude --tier <tier> --project-dir .`). "
+            "ChatGPT Codex subtasks -> MUST delegate via "
+            f"`python {HUB_ROOT}\\hub\\orchestrator.py \"<subtask>\" --provider chatgpt --tier <tier> --project-dir .` (uses OpenAI quota). "
+            "Antigravity subtasks -> MUST delegate via "
+            f"`python {HUB_ROOT}\\hub\\orchestrator.py \"<subtask>\" --provider antigravity --tier <tier> --project-dir .` "
+            "(uses Antigravity quota, or auto-queues in `.ai-memory/handoff_queue.json` for Antigravity IDE pickup — do NOT run it in Claude). "
+            "If complexity increases mid-task, escalate to the matrix escalate_to model and log it."
+        )
 
     # Auto-recall relevant history from infinite SQLite FTS5 log
     hits = mem.search(clean, limit=5)
