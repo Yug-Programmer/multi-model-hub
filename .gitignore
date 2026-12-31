@@ -1,5 +1,6 @@
 # Private project memory & local logs (never push personal history)
 .ai-memory/
+conversation.md
 *.db
 *.db-journal
 *.db-wal

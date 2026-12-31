@@ -114,7 +114,11 @@ def classify_task(task: str) -> str:
     text = task.lower()
     scores: Dict[str, int] = {}
     for ttype, keywords in TASK_KEYWORDS.items():
-        score = sum(1 for kw in keywords if kw in text)
+        score = 0
+        for kw in keywords:
+            pattern = r"\b" + re.escape(kw) + r"\b"
+            if re.search(pattern, text):
+                score += 1
         if score > 0:
             scores[ttype] = score
     if not scores:
@@ -221,20 +225,20 @@ def route_task(
 
         # Escalation or excluded primary -> use explicit specialty escalate_to target first
         esc_target = spec.get("escalate_to", {})
-        if (cand_provider in exclude or (available and cand_provider not in available)) and esc_target:
+        if (cand_provider in exclude or (available is not None and cand_provider not in available)) and esc_target:
             esc_p = esc_target.get("provider")
-            if esc_p and esc_p not in exclude and (not available or esc_p in available):
+            if esc_p and esc_p not in exclude and (available is None or esc_p in available):
                 provider = esc_p
                 model = esc_target.get("model") or config["providers"][esc_p]["models"][tier]
                 reasons.append(f"specialty_escalate={provider}/{model} ({task_type})")
 
-        if provider is None and cand_provider and (not available or cand_provider in available) and cand_provider not in exclude:
+        if provider is None and cand_provider and (available is None or cand_provider in available) and cand_provider not in exclude:
             provider = cand_provider
             model = cand_model or config["providers"][cand_provider]["models"][tier]
             reasons.append(f"specialty_best={provider}/{model} ({task_type}/{level}): {why}")
 
         # Fallback if primary specialty app isn't live on this machine
-        if provider is None and available:
+        if provider is None and available is not None:
             for alt in ("claude", "chatgpt", "antigravity"):
                 if alt in available and alt not in exclude:
                     provider = alt

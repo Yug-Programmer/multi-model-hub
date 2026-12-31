@@ -32,7 +32,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from hub.memory import SharedMemory, load_config
+from hub.memory import SharedMemory, file_lock, load_config
 from hub.planner import build_execution_plan
 from hub.router import (
     RouteDecision,
@@ -54,7 +54,10 @@ followed by what you already discovered or completed so the next stronger model 
 
 def call_cli(command: List[str], prompt: str, cwd: Path, timeout_s: int = 180) -> str:
     resolved = shutil.which(command[0]) or command[0]
-    cmd = [resolved] + list(command[1:])
+    if resolved.lower().endswith(".ps1"):
+        cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", resolved] + list(command[1:])
+    else:
+        cmd = [resolved] + list(command[1:])
     # Mark subprocess so Claude Code hooks skip recursive planning/logging
     child_env = os.environ.copy()
     child_env["MMH_SUBTASK"] = "1"
@@ -166,6 +169,15 @@ def invoke_model(
         effort_flag = pcfg.get("cli_effort_flag")
         effort_map = pcfg.get("model_effort", {})
         effort_level = effort_map.get(route.model)
+        if effort_level:
+            allowed_map = pcfg.get("allowed_model_effort", {})
+            allowed = allowed_map.get(route.model)
+            if allowed is None and "opus" in route.model.lower():
+                allowed = pcfg.get("allowed_opus_effort")
+            if allowed is None and "astra" in route.model.lower():
+                allowed = pcfg.get("allowed_astra_effort")
+            if allowed and effort_level not in allowed:
+                effort_level = allowed[-1]
         if effort_flag and effort_level:
             base_cmd.extend([effort_flag, effort_level])
         full_prompt = f"{system_prompt}\n\n{user_prompt}"
@@ -174,23 +186,25 @@ def invoke_model(
         return call_api(route.provider, pcfg, route.model, system_prompt, user_prompt)
     # Queue handoff for app-native execution (e.g. Antigravity IDE or unconfigured Codex)
     handoff_file = cwd / ".ai-memory" / "handoff_queue.json"
+    handoff_lock = cwd / ".ai-memory" / ".handoff.lock"
     handoff_file.parent.mkdir(parents=True, exist_ok=True)
-    queue: List[Dict[str, Any]] = []
-    if handoff_file.exists():
-        try:
-            queue = json.loads(handoff_file.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            queue = []
-    queue.append({
-        "app": pcfg.get("app_name", route.provider),
-        "provider": route.provider,
-        "model": route.model,
-        "tier": route.tier,
-        "task_type": route.task_type,
-        "prompt_excerpt": user_prompt[-1200:],
-        "status": "waiting_for_app",
-    })
-    handoff_file.write_text(json.dumps(queue, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    with file_lock(handoff_lock):
+        queue: List[Dict[str, Any]] = []
+        if handoff_file.exists():
+            try:
+                queue = json.loads(handoff_file.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                queue = []
+        queue.append({
+            "app": pcfg.get("app_name", route.provider),
+            "provider": route.provider,
+            "model": route.model,
+            "tier": route.tier,
+            "task_type": route.task_type,
+            "prompt_excerpt": user_prompt[-1200:],
+            "status": "waiting_for_app",
+        })
+        handoff_file.write_text(json.dumps(queue, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     raise RuntimeError(
         f"Provider '{pcfg.get('app_name', route.provider)}' CLI is not installed on PATH. "
         f"Task queued in .ai-memory/handoff_queue.json for app-native pickup. "

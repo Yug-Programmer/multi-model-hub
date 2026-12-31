@@ -114,14 +114,18 @@ def handle_user_prompt(project_dir: Path, prompt: str) -> str:
             "run every subtask using only that company's configured models."
         )
     else:
+        claude_models = config.get("providers", {}).get("claude", {}).get("models", {})
+        claude_fast = claude_models.get("fast", "haiku")
+        claude_deep = claude_models.get("deep", "sonnet")
+        orch_path = f'"{HUB_ROOT / "hub" / "orchestrator.py"}"'
         lines.append(
             "Execution rule (STRICT multi-company token split — DO NOT burn one company's tokens on another's subtask): "
-            "Claude Code subtasks -> run on Claude Code (if haiku/claude-opus-5-6 differs from current chat model, delegate via "
-            f"`python {HUB_ROOT}\\hub\\orchestrator.py \"<subtask>\" --provider claude --tier <tier> --project-dir .`). "
+            f"Claude Code subtasks -> run on Claude Code (if {claude_fast}/{claude_deep} differs from current chat model, delegate via "
+            f"`python {orch_path} \"<subtask>\" --provider claude --tier <tier> --project-dir .`). "
             "ChatGPT Codex subtasks -> MUST delegate via "
-            f"`python {HUB_ROOT}\\hub\\orchestrator.py \"<subtask>\" --provider chatgpt --tier <tier> --project-dir .` (uses OpenAI quota). "
+            f"`python {orch_path} \"<subtask>\" --provider chatgpt --tier <tier> --project-dir .` (uses OpenAI quota). "
             "Antigravity subtasks -> MUST delegate via "
-            f"`python {HUB_ROOT}\\hub\\orchestrator.py \"<subtask>\" --provider antigravity --tier <tier> --project-dir .` "
+            f"`python {orch_path} \"<subtask>\" --provider antigravity --tier <tier> --project-dir .` "
             "(uses Antigravity quota, or auto-queues in `.ai-memory/handoff_queue.json` for Antigravity IDE pickup — do NOT run it in Claude). "
             "If complexity increases mid-task, escalate to the matrix escalate_to model and log it."
         )

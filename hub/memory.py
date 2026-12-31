@@ -150,10 +150,20 @@ class SharedMemory:
                 END
                 """
             )
+            conn.execute(
+                """
+                CREATE TRIGGER IF NOT EXISTS events_ad AFTER DELETE ON events BEGIN
+                    INSERT INTO events_fts(events_fts, rowid, summary, prompt, response, provider, model, type, task_id)
+                    VALUES ('delete', old.id, old.summary, old.prompt, old.response, old.provider, old.model, old.type, old.task_id);
+                END
+                """
+            )
             db_count = conn.execute("SELECT COUNT(*) FROM events").fetchone()[0]
-        # Backfill from append-only JSONL if DB is empty or behind
-        if db_count == 0 and self.log_path.exists():
-            self.rebuild_index()
+        # Backfill from append-only JSONL if DB is empty or behind (e.g. unindexed decisions or copied logs)
+        if self.log_path.exists():
+            jsonl_count = len(self.read_events())
+            if db_count != jsonl_count:
+                self.rebuild_index()
 
     def _index_event(self, entry: Dict[str, Any]) -> None:
         try:
@@ -306,21 +316,17 @@ class SharedMemory:
                 json.dumps(decisions, indent=2, ensure_ascii=False) + "\n",
                 encoding="utf-8",
             )
+            decision_entry = {
+                "ts": now_iso(),
+                "type": "decision",
+                "provider": "hub",
+                "model": "system",
+                "tier": "fast",
+                "summary": f"[{item['id']}] {item['title']}: {item['decision']}",
+            }
             with self.log_path.open("a", encoding="utf-8") as f:
-                f.write(
-                    json.dumps(
-                        {
-                            "ts": now_iso(),
-                            "type": "decision",
-                            "provider": "hub",
-                            "model": "system",
-                            "tier": "fast",
-                            "summary": f"[{item['id']}] {item['title']}: {item['decision']}",
-                        },
-                        ensure_ascii=False,
-                    )
-                    + "\n"
-                )
+                f.write(json.dumps(decision_entry, ensure_ascii=False) + "\n")
+            self._index_event(decision_entry)
             self._rebuild_main_context_locked()
         return item
 
@@ -367,8 +373,9 @@ class SharedMemory:
             return self._create_checkpoint_locked(reason=reason)
 
     def _maybe_checkpoint_locked(self) -> Optional[Path]:
-        raw = self.log_path.read_text(encoding="utf-8") if self.log_path.exists() else ""
-        tokens = estimate_tokens(raw)
+        if not self.log_path.exists():
+            return None
+        tokens = max(1, self.log_path.stat().st_size // 4)
         if tokens < self.compact_after_tokens:
             return None
         existing = sorted(self.checkpoints_dir.glob("checkpoint_*.md"))
@@ -518,6 +525,7 @@ class SharedMemory:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Shared persistent memory manager")
+    parser.add_argument("--project-dir", default=str(ROOT_DIR), help="Target project directory (default: hub root)")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("status", help="Show memory log size, token estimate, and checkpoints")
@@ -543,7 +551,7 @@ def main() -> None:
     dec_p.add_argument("--decision", required=True)
 
     args = parser.parse_args()
-    mem = SharedMemory()
+    mem = SharedMemory(Path(args.project_dir).resolve())
 
     if args.cmd == "status":
         print(json.dumps(mem.stats(), indent=2))
