@@ -23,10 +23,13 @@ TASK_KEYWORDS: Dict[str, List[str]] = {
     "architecture": [
         "architecture", "system design", "distributed", "microservice", "scalable",
         "database schema", "migration plan", "multi-tenant", "event-driven", "consensus",
+        "multiplayer", "replication", "netcode", "dedicated server", "save system",
+        "ecs", "gameplay ability system",
     ],
     "debugging": [
         "bug", "debug", "crash", "error", "exception", "stack trace", "race condition",
         "deadlock", "memory leak", "segfault", "broken", "not working", "fix",
+        "desync", "clipping", "glitch", "hitreg", "fps drop", "stutter", "freeze",
     ],
     "refactor": [
         "refactor", "restructure", "clean up", "decouple", "modularize", "rewrite",
@@ -34,15 +37,24 @@ TASK_KEYWORDS: Dict[str, List[str]] = {
     ],
     "ui_frontend": [
         "ui", "ux", "css", "html", "react", "next.js", "tailwind", "component",
-        "layout", "responsive", "animation", "modal", "dashboard", "frontend",
+        "layout", "responsive", "animation", "animations", "modal", "dashboard", "frontend",
+        "rig", "rigging", "skeleton", "skeletal", "mesh", "material", "shader", "shaders",
+        "vfx", "particle", "particles", "lighting", "hud", "widget", "umg", "cinematic",
+        "cutscene", "sequencer", "montage", "blendspace", "3d model", "blender", "fbx", "texture",
     ],
     "backend_code": [
         "api", "endpoint", "server", "backend", "database", "sql", "auth", "jwt",
         "middleware", "webhook", "python", "node", "fastapi", "express",
+        "gameplay", "behavior tree", "blackboard", "state machine", "combat", "inventory",
+        "crafting", "weapon", "weapons", "npc", "spawner", "blueprint", "unreal", "ue5",
+        "unity", "godot", "gdscript", "csharp", "collision", "physics", "navmesh",
+        "controller", "character",
     ],
     "data_math": [
         "algorithm", "optimize", "math", "proof", "statistics", "probability",
         "regression", "dataset", "sql query", "benchmark", "complexity",
+        "inverse kinematics", "raycast", "quaternion", "procedural", "pathfinding",
+        "frame budget",
     ],
     "long_context": [
         "entire repo", "whole repo", "all logs", "analyze codebase", "across all files",
@@ -56,12 +68,15 @@ TASK_KEYWORDS: Dict[str, List[str]] = {
 
 COMPLEXITY_SIGNALS: List[Tuple[str, int]] = [
     (r"\b(architecture|distributed|concurrency|deadlock|race condition|security|cryptograph|zero-downtime)\b", 28),
+    (r"\b(multiplayer|replication|netcode|gameplay ability system|inverse kinematics|procedural generation)\b", 28),
     (r"\b(refactor|rewrite|migrate|multi-file|entire repo|codebase|across all)\b", 22),
     (r"\b(production|outage|corrupt|memory leak|performance bottleneck|profiling)\b", 20),
+    (r"\b(animation|animations|rigging|skeletal|behavior tree|combat|crafting|pathfinding|physics|collision|shader|shaders|vfx)\b", 20),
     (r"\b(auth|oauth|rbac|encryption|vulnerability|injection|xss|csrf)\b", 18),
     (r"\b(integration|end-to-end|pipeline|orchestrat|state machine|compiler)\b", 15),
-    (r"\b(bug|debug|fix|error|crash|exception|test failure)\b", 12),
-    (r"\b(implement|build|create|add feature|endpoint|component)\b", 10),
+    (r"\b(blueprint|unreal|ue5|unity|godot|weapon|weapons|npc|montage|blendspace|sequencer|cutscene|navmesh|inventory|material)\b", 15),
+    (r"\b(bug|debug|fix|error|crash|exception|test failure|desync|clipping|glitch|stutter)\b", 12),
+    (r"\b(implement|build|create|add feature|endpoint|component|design)\b", 10),
     (r"\b(explain|typo|docstring|comment|rename|format|quick)\b", -12),
 ]
 

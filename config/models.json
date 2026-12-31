@@ -57,10 +57,11 @@
       "api_url": "https://api.openai.com/v1/chat/completions",
       "models": {
         "fast": "gpt-6-luna",
-        "balanced": "gpt-6-sol",
-        "deep": "gpt-6-astra"
+        "balanced": "gpt-6.2-sol",
+        "deep": "gpt-6.3-astra"
       },
       "model_effort": {
+        "gpt-6.3-astra": "medium",
         "gpt-6-astra": "medium"
       },
       "allowed_astra_effort": [
@@ -76,11 +77,18 @@
       "cli_command": [
         "agy"
       ],
+      "cli_prompt_mode": "arg",
+      "cli_prompt_flag": "-p",
       "fallback_cli_command": [
         "gemini",
         "-p"
       ],
       "cli_model_flag": "--model",
+      "cli_model_map": {
+        "Gemini Helium": "gemini-helium-high",
+        "Gemini Neon": "gemini-4-neon-medium",
+        "Gemini Carbon": "gemini-4-carbon-medium"
+      },
       "env_key": "GEMINI_API_KEY",
       "api_url": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
       "models": {
@@ -105,13 +113,6 @@
           "low",
           "medium"
         ]
-      },
-      "cli_prompt_mode": "arg",
-      "cli_prompt_flag": "-p",
-      "cli_model_map": {
-        "Gemini Helium": "gemini-helium-high",
-        "Gemini Neon": "gemini-4-neon-medium",
-        "Gemini Carbon": "gemini-4-carbon-medium"
       }
     }
   },
@@ -126,7 +127,7 @@
         },
         "medium": {
           "provider": "antigravity",
-          "model": "Gemini Helium",
+          "model": "Gemini Neon",
           "why": "Fast repo summaries and explanations"
         },
         "high": {
@@ -180,7 +181,7 @@
         },
         "escalate_to": {
           "provider": "chatgpt",
-          "model": "gpt-6-astra"
+          "model": "gpt-6.3-astra"
         }
       },
       "refactor": {
@@ -202,7 +203,7 @@
         },
         "escalate_to": {
           "provider": "chatgpt",
-          "model": "gpt-6-astra"
+          "model": "gpt-6.3-astra"
         }
       },
       "debugging": {
@@ -214,12 +215,12 @@
         },
         "medium": {
           "provider": "chatgpt",
-          "model": "gpt-6-sol",
+          "model": "gpt-6.2-sol",
           "why": "Strong focused debugging and test verification"
         },
         "high": {
           "provider": "chatgpt",
-          "model": "gpt-6-astra",
+          "model": "gpt-6.3-astra",
           "why": "Deepest reasoning for hard root-cause bugs"
         },
         "escalate_to": {
@@ -236,12 +237,12 @@
         },
         "medium": {
           "provider": "chatgpt",
-          "model": "gpt-6-sol",
+          "model": "gpt-6.2-sol",
           "why": "Strong analytical and query optimization"
         },
         "high": {
           "provider": "chatgpt",
-          "model": "gpt-6-astra",
+          "model": "gpt-6.3-astra",
           "why": "Best for hard algorithmic reasoning & proofs"
         },
         "escalate_to": {
@@ -263,7 +264,7 @@
         },
         "high": {
           "provider": "chatgpt",
-          "model": "gpt-6-astra",
+          "model": "gpt-6.3-astra",
           "why": "Deepest second-opinion reasoning & security audit"
         },
         "escalate_to": {
@@ -312,7 +313,7 @@
         },
         "escalate_to": {
           "provider": "chatgpt",
-          "model": "gpt-6-astra"
+          "model": "gpt-6.3-astra"
         }
       }
     },
