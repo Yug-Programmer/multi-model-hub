@@ -52,6 +52,27 @@ followed by what you already discovered or completed so the next stronger model 
 """
 
 
+_QUOTA_ERROR_PATTERNS = (
+    "usage limit",
+    "rate limit",
+    "quota",
+    "limit reached",
+    "429",
+    "too many requests",
+    "try again in",
+    "resets at",
+    "out of credits",
+    "exceeded your current quota",
+    "capacity",
+    "overloaded",
+)
+
+
+def is_quota_error(err: Exception | str) -> bool:
+    low = str(err).lower()
+    return any(p in low for p in _QUOTA_ERROR_PATTERNS)
+
+
 def call_cli(
     command: List[str],
     prompt: str,
@@ -289,17 +310,49 @@ def run_task(
         if handoff_notes:
             user_prompt += f"\n\n=== ESCALATION HANDOFF FROM PREVIOUS MODEL ===\n{handoff_notes}"
 
-        response = invoke_model(
-            route=route,
-            system_prompt=SYSTEM_PROTOCOL,
-            user_prompt=user_prompt,
-            config=config,
-            available=available,
-            cwd=cwd,
-            dry_run=dry_run,
-            simulate_escalate_once=simulate_escalate_once,
-            hop_index=hop,
-        )
+        response = None
+        failover_used = set()
+        while response is None:
+            try:
+                response = invoke_model(
+                    route=route,
+                    system_prompt=SYSTEM_PROTOCOL,
+                    user_prompt=user_prompt,
+                    config=config,
+                    available=available,
+                    cwd=cwd,
+                    dry_run=dry_run,
+                    simulate_escalate_once=simulate_escalate_once,
+                    hop_index=hop,
+                )
+            except Exception as exc:
+                if dry_run or not is_quota_error(exc):
+                    raise
+                failover_used.add(route.provider)
+                prev_desc = f"{route.provider}/{route.model} ({route.tier})"
+                alt_route = route_task(
+                    task=task,
+                    config=config,
+                    available=available,
+                    forced_tier=route.tier,
+                    prior_failures=hop,
+                    exclude_providers=list(failover_used),
+                )
+                if alt_route.provider in failover_used:
+                    raise
+                # On quota failover (not complexity escalation), match the same tier model
+                # so a fast task doesn't jump straight to gpt-6.3-astra / claude-opus-5-6.
+                matched_model = config["providers"][alt_route.provider]["models"][route.tier]
+                alt_route.model = matched_model
+                mem.append_event(
+                    event_type="failover",
+                    provider=alt_route.provider,
+                    model=alt_route.model,
+                    tier=alt_route.tier,
+                    task_id=task_id,
+                    summary=f"Quota/limit failover: {prev_desc} -> {alt_route.provider}/{alt_route.model} ({alt_route.tier}) because: {str(exc)[:140]}",
+                )
+                route = alt_route
 
         verify_ok, verify_out = run_verify(verify_cmd, cwd=cwd)
         escalate, reason = should_escalate(response, verify_ok, config)
